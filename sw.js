@@ -1,4 +1,4 @@
-const CACHE = "refill-calculator-v1";
+const CACHE = "refill-calculator-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -33,11 +33,35 @@ self.addEventListener("activate", function (event) {
   self.clients.claim();
 });
 
+self.addEventListener("message", function (event) {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
+// Network-first for all same-origin GET requests so updates reach the
+// phone quickly. If the network fails, fall back to the cache (offline).
 self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
   event.respondWith(
-    caches.match(event.request).then(function (cached) {
-      return cached || fetch(event.request);
-    })
+    fetch(event.request)
+      .then(function (response) {
+        if (response && response.ok && new URL(event.request.url).origin === self.location.origin) {
+          const copy = response.clone();
+          caches.open(CACHE).then(function (cache) {
+            cache.put(event.request, copy);
+          });
+        }
+        return response;
+      })
+      .catch(function () {
+        return caches.match(event.request).then(function (cached) {
+          if (cached) return cached;
+          if (event.request.mode === "navigate") {
+            return caches.match("./index.html").then(function (page) {
+              return page || caches.match("./");
+            });
+          }
+          return undefined;
+        });
+      })
   );
 });

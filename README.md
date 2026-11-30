@@ -2,15 +2,15 @@
 
 A tiny, offline-friendly web app that calculates a refill date exactly **35 calendar days** after each date dispensed. Designed to be added to an iPhone Home Screen.
 
-Open the live app (once GitHub Pages is enabled) at: https://chazz8990.github.io/refill-calculator/
+Live app: https://chazz8990.github.io/refill-calculator/
 
 ## Use it
 
-1. Optionally enter a note or product name.
-2. Pick a **Date Dispensed** and tap **Add Date**.
-3. The refill date is shown as Date Dispensed + 35 days, with days remaining.
-4. Edit or remove individual entries, or **Clear all**.
-5. The next upcoming refill is highlighted at the top.
+1. Tap **Add date**, optionally enter a note or product name, and pick the date dispensed.
+2. The refill date is shown as Date Dispensed + 35 days, with days remaining.
+3. The next upcoming refill is highlighted at the top.
+4. Edit or remove individual dates, or **Clear all**.
+5. Use **Backup** to copy your dates, and **Import** to restore them later.
 
 Dates are stored only in your browser (`localStorage`). This repository does not contain personal medication data.
 

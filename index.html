@@ -7,8 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Refill 35">
-  <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E8A7C" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0C1214" media="(prefers-color-scheme: dark)">
   <meta name="description" content="Calculate prescription refill dates 35 days after each date dispensed.">
   <title>35-Day Refill Calculator</title>
   <link rel="manifest" href="manifest.json">
@@ -17,36 +17,92 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>35-Day Refill Calculator</h1>
-      <p class="subtitle">Add a dispense date — refill is 35 days later</p>
+  <div class="app">
+    <header class="header">
+      <p class="eyebrow">Refill calculator</p>
+      <h1>35-Day Refill</h1>
+      <p class="subtitle">Each refill is 35 days after the date dispensed.</p>
     </header>
 
-    <section class="card form-card">
+    <div id="storageBanner" class="banner hidden" role="status"></div>
+
+    <div id="nextWrap"></div>
+
+    <section class="list-section" aria-labelledby="listHeading">
+      <div class="section-head">
+        <h2 id="listHeading">All dates</h2>
+        <span id="listCount" class="count"></span>
+      </div>
+      <div id="list"></div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-actions">
+        <button type="button" id="backupBtn" class="text-btn">Backup</button>
+        <button type="button" id="importBtn" class="text-btn">Import</button>
+        <button type="button" id="clearAll" class="text-btn danger">Clear all</button>
+      </div>
+      <p class="tip">Tip: tap Share, then Add to Home Screen.</p>
+    </footer>
+  </div>
+
+  <button type="button" id="openAdd" class="fab">Add date</button>
+
+  <div id="sheetBackdrop" class="backdrop" hidden></div>
+  <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+    <form id="entryForm">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <h2 id="sheetTitle">Add a date</h2>
       <label for="note">Note / Product <span class="optional">(optional)</span></label>
-      <input type="text" id="note" placeholder="e.g. Morning prescription" autocomplete="off" enterkeyhint="next">
+      <input type="text" id="note" name="note" placeholder="e.g. Morning prescription" autocomplete="off" autocorrect="off" autocapitalize="sentences" enterkeyhint="next" spellcheck="false">
 
       <label for="dispenseDate">Date Dispensed</label>
-      <input type="date" id="dispenseDate" required>
+      <input type="date" id="dispenseDate" name="dispenseDate" required>
+      <p class="field-hint">The refill date is 35 days later.</p>
 
-      <div class="row">
-        <button type="button" id="addBtn">Add Date</button>
-        <button type="button" id="cancelBtn" class="secondary hidden">Cancel</button>
-        <button type="button" id="clearAll" class="secondary">Clear all</button>
+      <div class="sheet-actions">
+        <button type="submit" id="addBtn">Add date</button>
+        <button type="button" id="cancelBtn" class="secondary">Cancel</button>
       </div>
-    </section>
-
-    <section id="nextWrap" class="hidden"></section>
-
-    <section class="card list-card">
-      <div id="list">
-        <div class="empty">No dates added yet</div>
-      </div>
-    </section>
-
-    <p class="tip">Tip: tap Share, then Add to Home Screen.</p>
+    </form>
   </div>
+
+  <div id="confirmBackdrop" class="backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+      <h2 id="confirmTitle">Are you sure?</h2>
+      <p id="confirmMessage"></p>
+      <div class="row">
+        <button type="button" id="confirmCancel" class="secondary">Cancel</button>
+        <button type="button" id="confirmOk" class="danger-solid">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="backupBackdrop" class="backdrop" hidden>
+    <div class="modal backup-modal" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+      <h2 id="backupTitle">Backup</h2>
+      <p id="backupHelp" class="modal-copy">Copy this and save it in a note. You can import it later if your dates ever go missing.</p>
+      <textarea id="backupArea" spellcheck="false"></textarea>
+      <div class="sheet-actions">
+        <button type="button" id="copyBackup">Copy backup</button>
+        <button type="button" id="closeBackup" class="secondary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="importBackdrop" class="backdrop" hidden>
+    <div class="modal backup-modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <h2 id="importTitle">Import backup</h2>
+      <p class="modal-copy">Paste a backup you copied earlier. This will replace the dates currently saved on this phone.</p>
+      <textarea id="importArea" spellcheck="false" placeholder="Paste your backup here"></textarea>
+      <p id="importError" class="error hidden"></p>
+      <div class="sheet-actions">
+        <button type="button" id="importGo">Import</button>
+        <button type="button" id="closeImport" class="secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>
