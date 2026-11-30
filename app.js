@@ -5,13 +5,6 @@
   const STORAGE_KEY = "refill_entries_v1";
   const LEGACY_KEY = "refill_dates_v1";
   const REFILL_DAYS = 35;
-  const SEED_DATES = [
-    "2026-10-27",
-    "2026-10-30",
-    "2026-11-02",
-    "2026-11-05",
-    "2026-11-09",
-  ];
   const MED_KEY = "medcard_entries_v1";
   const DOC_KEY = "doctor_entries_v1";
   const TAB_KEY = "tracker_tab_v1";
@@ -272,13 +265,10 @@
 
   function load() {
     const raw = readKey(STORAGE_KEY);
-    if (raw === null) {
-      const seeded = SEED_DATES.map(function (dispensed) {
-        return { id: newId(), note: "", dispensed: dispensed, qty: 1 };
-      });
-      save(seeded);
-      return seeded;
-    }
+    // New visitors start empty. If this key already exists — including the
+    // old five seed dates, any custom dates, or [] from Clear all — leave it
+    // alone. Do not write here: a missing key must not overwrite anything.
+    if (raw === null) return [];
     try {
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return [];
@@ -574,8 +564,8 @@
       listEl.innerHTML =
         '<div class="empty">' +
           '<div class="empty-icon" aria-hidden="true">35</div>' +
-          "<h3>No dates yet</h3>" +
-          "<p>Tap Add date and enter a date dispensed. We’ll show the refill day — exactly 35 days later.</p>" +
+          "<h3>Add your first Date Dispensed</h3>" +
+          "<p>Tap Add date and pick the day it was dispensed. We’ll show the refill day — exactly 35 days later.</p>" +
         "</div>";
       return;
     }

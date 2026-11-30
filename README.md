@@ -11,7 +11,7 @@ Live app: https://chazz8990.github.io/refill-calculator/
 
 **Refills**
 
-1. Tap **Add date**, optionally enter a note or product name, pick the date dispensed, and set how many you bought.
+1. New visitors start with an empty list. Tap **Add date**, optionally enter a note or product name, pick the date dispensed, and set how many you bought. Dates already saved on a phone are left as they are.
 2. The refill date is shown as Date Dispensed + 35 days, with days remaining. Quantity does not change the date.
 3. The next upcoming refill is highlighted at the top.
 4. Edit or remove individual dates, or **Clear all**.
