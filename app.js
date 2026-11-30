@@ -27,6 +27,7 @@
   const sheet = document.getElementById("sheet");
   const sheetBackdrop = document.getElementById("sheetBackdrop");
   const sheetTitle = document.getElementById("sheetTitle");
+  const formDock = document.getElementById("formDock");
 
   const confirmBackdrop = document.getElementById("confirmBackdrop");
   const confirmTitle = document.getElementById("confirmTitle");
@@ -347,6 +348,42 @@
     document.body.classList.toggle("sheet-open", on || anyOverlayOpen());
   }
 
+  function isWideLayout() {
+    // Inline form only in the side-by-side (book / open-landscape) layout.
+    // Portrait / laptop keeps the form in a sheet so it never sits on the crease.
+    try {
+      if (window.matchMedia("(horizontal-viewport-segments: 2)").matches) return true;
+    } catch (e) {}
+    return window.matchMedia("(min-width: 800px)").matches;
+  }
+
+  function duoLayoutName() {
+    const w = window.innerWidth;
+    if (w >= 800) return "open-landscape";
+    if (w >= 600) return "open-portrait";
+    return "cover";
+  }
+
+  function syncFormPlacement() {
+    document.documentElement.setAttribute("data-duo-layout", duoLayoutName());
+    if (!formDock || !entryForm || !sheet) return;
+    if (isWideLayout()) {
+      formDock.hidden = false;
+      if (entryForm.parentElement !== formDock) formDock.appendChild(entryForm);
+      sheet.hidden = true;
+      sheetBackdrop.hidden = true;
+      setBodyLock(anyOverlayOpen());
+    } else {
+      if (entryForm.parentElement !== sheet) sheet.appendChild(entryForm);
+      formDock.hidden = true;
+      if (editingId) {
+        sheet.hidden = false;
+        sheetBackdrop.hidden = false;
+        setBodyLock(true);
+      }
+    }
+  }
+
   function openSheet(entry) {
     editingId = entry ? entry.id : null;
     if (entry) {
@@ -360,6 +397,12 @@
       noteInput.value = "";
       dateInput.value = "";
     }
+    if (isWideLayout()) {
+      formDock.hidden = false;
+      if (entryForm.parentElement !== formDock) formDock.appendChild(entryForm);
+      formDock.scrollIntoView({ block: "nearest" });
+      return;
+    }
     sheet.hidden = false;
     sheetBackdrop.hidden = false;
     setBodyLock(true);
@@ -367,6 +410,10 @@
 
   function closeSheet() {
     editingId = null;
+    noteInput.value = "";
+    dateInput.value = "";
+    addBtn.textContent = "Add date";
+    sheetTitle.textContent = "Add a date";
     sheet.hidden = true;
     sheetBackdrop.hidden = true;
     setBodyLock(anyOverlayOpen());
@@ -579,6 +626,8 @@
   }
 
   openAddBtn.addEventListener("click", function () { openSheet(null); });
+  const openAddPane = document.getElementById("openAddPane");
+  if (openAddPane) openAddPane.addEventListener("click", function () { openSheet(null); });
   cancelBtn.addEventListener("click", closeSheet);
   sheetBackdrop.addEventListener("click", closeSheet);
   entryForm.addEventListener("submit", function (e) {
@@ -632,7 +681,29 @@
     showStorageWarning("Saving isn’t available right now (this can happen in Private Browsing). Your dates will disappear if you close the app — use Backup to copy them.");
   }
   migrateLegacyIfNeeded();
+  syncFormPlacement();
   render();
+
+  window.addEventListener("resize", syncFormPlacement);
+  window.addEventListener("orientationchange", syncFormPlacement);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncFormPlacement);
+  }
+  if (navigator.devicePosture && navigator.devicePosture.addEventListener) {
+    navigator.devicePosture.addEventListener("change", syncFormPlacement);
+  }
+  if (window.matchMedia) {
+    const mqWide = window.matchMedia("(min-width: 600px)");
+    const mqBook = window.matchMedia("(min-width: 800px)");
+    const onMq = function () { syncFormPlacement(); };
+    if (mqWide.addEventListener) {
+      mqWide.addEventListener("change", onMq);
+      mqBook.addEventListener("change", onMq);
+    } else if (mqWide.addListener) {
+      mqWide.addListener(onMq);
+      mqBook.addListener(onMq);
+    }
+  }
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(function () {});

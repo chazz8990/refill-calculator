@@ -18,40 +18,47 @@
 </head>
 <body>
   <div class="app">
-    <header class="header">
-      <p class="eyebrow">Refill calculator</p>
-      <h1>35-Day Refill</h1>
-      <p class="subtitle">Each refill is 35 days after the date dispensed.</p>
-    </header>
+    <div class="pane pane-primary">
+      <header class="header">
+        <p class="eyebrow">Refill calculator</p>
+        <h1>35-Day Refill</h1>
+        <p class="subtitle">Each refill is 35 days after the date dispensed.</p>
+      </header>
 
-    <div id="storageBanner" class="banner hidden" role="status"></div>
+      <div id="storageBanner" class="banner hidden" role="status"></div>
 
-    <div id="nextWrap"></div>
+      <div id="nextWrap"></div>
 
-    <section class="list-section" aria-labelledby="listHeading">
-      <div class="section-head">
-        <h2 id="listHeading">All dates</h2>
-        <span id="listCount" class="count"></span>
-      </div>
-      <div id="list"></div>
-    </section>
+      <div id="formDock" class="form-dock" hidden></div>
+      <button type="button" id="openAddPane" class="add-in-pane">Add date</button>
+    </div>
 
-    <footer class="footer">
-      <div class="footer-actions">
-        <button type="button" id="backupBtn" class="text-btn">Backup</button>
-        <button type="button" id="importBtn" class="text-btn">Import</button>
-        <button type="button" id="clearAll" class="text-btn danger">Clear all</button>
-      </div>
-      <p class="tip">Tip: tap Share, then Add to Home Screen.</p>
-    </footer>
+    <div class="pane pane-list">
+      <section class="list-section" aria-labelledby="listHeading">
+        <div class="section-head">
+          <h2 id="listHeading">All dates</h2>
+          <span id="listCount" class="count"></span>
+        </div>
+        <div id="list"></div>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-actions">
+          <button type="button" id="backupBtn" class="text-btn">Backup</button>
+          <button type="button" id="importBtn" class="text-btn">Import</button>
+          <button type="button" id="clearAll" class="text-btn danger">Clear all</button>
+        </div>
+        <p class="tip">Tip: tap Share, then Add to Home Screen.</p>
+      </footer>
+    </div>
   </div>
 
   <button type="button" id="openAdd" class="fab">Add date</button>
 
   <div id="sheetBackdrop" class="backdrop" hidden></div>
   <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
     <form id="entryForm">
-      <div class="sheet-handle" aria-hidden="true"></div>
       <h2 id="sheetTitle">Add a date</h2>
       <label for="note">Note / Product <span class="optional">(optional)</span></label>
       <input type="text" id="note" name="note" placeholder="e.g. Morning prescription" autocomplete="off" autocorrect="off" autocapitalize="sentences" enterkeyhint="next" spellcheck="false">

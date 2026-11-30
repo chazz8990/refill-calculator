@@ -602,3 +602,239 @@ textarea:focus {
 
 #confirmBackdrop { z-index: 50; }
 body.sheet-open .fab { visibility: hidden; pointer-events: none; }
+
+/* -------------------------------------------------------------------------- */
+/* iPhone Duo layouts                                                         */
+/* Cover (outer, folded): single column, tuned for 382–466 CSS px.            */
+/* Open landscape / book: two panes left/right, gutter at the vertical crease.*/
+/* Open portrait / laptop-tent: two panes stacked, gutter at the horizontal   */
+/* crease. Viewport Segments API is used when present (Safari flag); width    */
+/* media queries are the fallback because those APIs are off by default.      */
+/* -------------------------------------------------------------------------- */
+
+:root {
+  /* Guess: official crease width is unpublished. 32 CSS px keeps text and
+     controls off the soft midline crease (~475.5 pt on the 951-pt axis). */
+  --crease-gutter: 32px;
+}
+
+.pane { min-width: 0; }
+
+.add-in-pane { display: none; width: 100%; margin: 4px 0 0; }
+
+/* Cover / narrow (outer display, also Split View). Safari width is 382. */
+@media (max-width: 599px) {
+  .app {
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-left: max(12px, env(safe-area-inset-left));
+  }
+
+  h1 { font-size: 1.6rem; }
+
+  .next-card { padding: 18px 16px 16px; }
+
+  .next-card .refill-date { font-size: 1.5rem; }
+}
+
+/* Still narrower cover with Safari's 84 pt side strip (382 CSS px). */
+@media (max-width: 400px) {
+  .header { margin: 4px 0 14px; }
+  h1 { font-size: 1.5rem; }
+  .subtitle { font-size: 0.92rem; }
+  .entry-card { padding: 14px 14px 12px; }
+}
+
+/* Unfolded portrait / laptop-or-tent pose: stacked panes, mid gutter.
+   Inner display is 669 CSS px wide (and ~867–951 tall in Safari / standalone). */
+@media (min-width: 600px) and (max-width: 799px) {
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  .app {
+    max-width: none;
+    width: 100%;
+    height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: var(--crease-gutter);
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-left: max(16px, env(safe-area-inset-left));
+    overflow: hidden;
+  }
+
+  .pane-primary,
+  .pane-list {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
+  }
+
+  .fab { display: none !important; }
+  .form-dock { display: none !important; }
+  .add-in-pane { display: block; }
+
+  .header { margin: 0 0 8px; }
+  h1 { font-size: 1.45rem; }
+  .subtitle { margin-bottom: 0; font-size: 0.92rem; }
+
+  .next-card { margin-bottom: 12px; padding: 16px 16px 14px; }
+  .next-card .refill-date { font-size: 1.45rem; }
+}
+
+
+/* Unfolded landscape / book pose: side-by-side panes, center gutter.
+   Inner display is 951 CSS px wide (natural open orientation, ~669 pt tall). */
+@media (min-width: 800px) {
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  .app {
+    max-width: none;
+    width: 100%;
+    height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: var(--crease-gutter);
+    /* Horizontal padding lives on the panes so the gutter stays at
+       the viewport center, aligned with the physical crease. */
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+    padding-left: 0;
+    padding-right: 0;
+    overflow: hidden;
+  }
+
+  .pane-primary {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: 4px;
+  }
+
+  .pane-list {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-left: 4px;
+  }
+
+  .fab { display: none !important; }
+
+  .header { margin: 0 0 14px; }
+  h1 { font-size: 1.7rem; }
+
+  .next-card { margin-bottom: 14px; }
+
+  .add-in-pane { display: none !important; }
+
+  .header { margin: 0 0 10px; }
+  .next-card { margin-bottom: 12px; padding: 16px 16px 14px; }
+
+  .form-dock:not([hidden]) {
+    display: block;
+    background: var(--card);
+    border-radius: 18px;
+    padding: 14px 16px 12px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .form-dock h2 { margin-bottom: 10px; font-size: 1.1rem; }
+  .form-dock input[type="text"],
+  .form-dock input[type="date"] { margin-bottom: 10px; }
+  .form-dock .field-hint { margin: -4px 0 10px; }
+  .form-dock .sheet-actions { flex-direction: row; }
+
+  .list-section { margin-top: 4px; }
+}
+
+/* Progressive enhancement: real segment sizes when the user has enabled
+   Safari's Viewport Segments flag. Off by default on iPhone Duo. */
+@media (horizontal-viewport-segments: 2) {
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  .app {
+    max-width: none;
+    width: 100%;
+    height: 100dvh;
+    display: grid !important;
+    grid-template-columns:
+      env(viewport-segment-width 0 0)
+      env(viewport-segment-width 1 0) !important;
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+    row-gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .pane-primary,
+  .pane-list {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .pane-primary { padding-left: max(16px, env(safe-area-inset-left)); padding-right: 8px; }
+  .pane-list { padding-right: max(16px, env(safe-area-inset-right)); padding-left: 8px; }
+
+  .fab { display: none !important; }
+  .add-in-pane { display: none !important; }
+
+  .form-dock:not([hidden]) {
+    display: block;
+    background: var(--card);
+    border-radius: 18px;
+    padding: 14px 16px 12px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .form-dock .sheet-actions { flex-direction: row; }
+}
+
+@media (vertical-viewport-segments: 2) {
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  .app {
+    max-width: none;
+    width: 100%;
+    height: 100dvh;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows:
+      env(viewport-segment-height 0 0)
+      env(viewport-segment-height 0 1) !important;
+    row-gap: calc(env(viewport-segment-top 0 1) - env(viewport-segment-bottom 0 0));
+    column-gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .pane-primary,
+  .pane-list {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+
+  .pane-primary { padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: 8px; }
+  .pane-list { padding-bottom: max(16px, env(safe-area-inset-bottom)); padding-top: 8px; }
+
+  .fab { display: none !important; }
+  .form-dock { display: none !important; }
+  .add-in-pane { display: block; }
+}
