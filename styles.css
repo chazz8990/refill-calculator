@@ -1,0 +1,316 @@
+:root {
+  --bg: #f4f5f7;
+  --card: #ffffff;
+  --accent: #6c5ce7;
+  --accent-hover: #5a4bd1;
+  --text: #1a1d24;
+  --muted: #6b6b7a;
+  --border: #e4e6eb;
+  --input-bg: #f8f8fa;
+  --success: #0a8f6e;
+  --today: #6c5ce7;
+  --overdue-bg: #fff4e8;
+  --overdue: #c45c12;
+  --next-bg: linear-gradient(160deg, #6c5ce7 0%, #5a4bd1 100%);
+  --next-text: #ffffff;
+  --next-muted: rgba(255, 255, 255, 0.8);
+  --shadow: 0 1px 3px rgba(16, 18, 24, 0.06);
+  --danger: #e74c3c;
+  --danger-hover: #c0392b;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1115;
+    --card: #1a1d24;
+    --accent: #6c5ce7;
+    --accent-hover: #7f71f0;
+    --text: #e8e8e8;
+    --muted: #8b8b9a;
+    --border: #2a2d35;
+    --input-bg: #12141a;
+    --success: #00b894;
+    --today: #a99bff;
+    --overdue-bg: #2a2018;
+    --overdue: #f0a05a;
+    --next-bg: linear-gradient(160deg, #6c5ce7 0%, #4e41c7 100%);
+    --next-text: #ffffff;
+    --next-muted: rgba(255, 255, 255, 0.8);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    --danger: #e74c3c;
+    --danger-hover: #ff6b5b;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: max(16px, env(safe-area-inset-top));
+  padding-right: max(16px, env(safe-area-inset-right));
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  padding-left: max(16px, env(safe-area-inset-left));
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 8px 0 6px;
+  text-align: center;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: 0 0 20px;
+  line-height: 1.4;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.optional {
+  font-weight: 400;
+}
+
+input[type="text"],
+input[type="date"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 16px; /* prevent iOS zoom */
+  margin-bottom: 14px;
+  font-family: inherit;
+}
+
+input[type="date"] {
+  display: block;
+}
+
+input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex: 1;
+  font-family: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:hover { background: var(--accent-hover); }
+button:active { transform: scale(0.98); }
+
+button.secondary {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+button.secondary:hover { background: var(--input-bg); }
+
+button.danger {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--danger);
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  flex: none;
+  min-width: 88px;
+}
+
+button.danger:hover { background: var(--overdue-bg); }
+
+button.edit {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  flex: none;
+  min-width: 72px;
+}
+
+button.edit:hover { background: var(--input-bg); }
+
+.hidden { display: none !important; }
+
+/* Next refill featured card */
+.next-card {
+  background: var(--next-bg);
+  color: var(--next-text);
+  border: none;
+  padding: 22px 20px;
+}
+
+.next-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.next-card .note-name {
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin-bottom: 4px;
+}
+
+.next-card .dispensed {
+  color: var(--next-muted);
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+
+.next-card .refill-date {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 4px 0 6px;
+}
+
+.next-card .status {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--next-text);
+  opacity: 0.95;
+}
+
+.next-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.next-card button.edit,
+.next-card button.danger {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  flex: 1;
+  min-height: 44px;
+}
+
+.next-card button.edit:hover,
+.next-card button.danger:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* List entries */
+.entry {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.entry:first-child { padding-top: 0; }
+.entry:last-child { border-bottom: none; padding-bottom: 0; }
+
+.entry.is-next {
+  /* already featured above; keep a quiet marker */
+}
+
+.entry .note-name {
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin-bottom: 2px;
+}
+
+.entry .dispensed {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+}
+
+.refill-date {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 2px 0 4px;
+}
+
+.status {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.status.today { color: var(--today); }
+.status.overdue { color: var(--overdue); }
+
+.entry-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 24px 0;
+}
+
+.tip {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: center;
+  margin: 8px 0 0;
+  line-height: 1.4;
+}
