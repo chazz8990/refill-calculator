@@ -19,6 +19,9 @@
   const storageBanner = document.getElementById("storageBanner");
   const noteInput = document.getElementById("note");
   const dateInput = document.getElementById("dispenseDate");
+  const qtyInput = document.getElementById("qty");
+  const qtyMinus = document.getElementById("qtyMinus");
+  const qtyPlus = document.getElementById("qtyPlus");
   const addBtn = document.getElementById("addBtn");
   const cancelBtn = document.getElementById("cancelBtn");
   const openAddBtn = document.getElementById("openAdd");
@@ -181,17 +184,35 @@
     }
   }
 
+  function normalizeQty(raw) {
+    const n = parseInt(raw, 10);
+    if (!isFinite(n) || n < 1) return 1;
+    // High enough for any realistic purchase; stops typo-sized numbers.
+    if (n > 9999) return 9999;
+    return n;
+  }
+
+  function entryHasQty(raw) {
+    if (!raw || typeof raw !== "object") return false;
+    const source = raw.qty != null ? raw.qty : raw.quantity;
+    if (source == null || source === "") return false;
+    const n = parseInt(source, 10);
+    return isFinite(n) && n >= 1;
+  }
+
   function normalizeEntry(raw) {
     if (typeof raw === "string" && isValidISO(raw)) {
-      return { id: newId(), note: "", dispensed: raw };
+      return { id: newId(), note: "", dispensed: raw, qty: 1 };
     }
     if (!raw || typeof raw !== "object") return null;
     const dispensed = String(raw.dispensed || raw.date || raw.dispense || "").slice(0, 10);
     if (!isValidISO(dispensed)) return null;
+    const qtySource = raw.qty != null ? raw.qty : raw.quantity;
     return {
       id: raw.id || newId(),
       note: String(raw.note || raw.name || raw.product || "").trim(),
       dispensed: dispensed,
+      qty: normalizeQty(qtySource),
     };
   }
 
@@ -214,7 +235,7 @@
     const raw = readKey(STORAGE_KEY);
     if (raw === null) {
       const seeded = SEED_DATES.map(function (dispensed) {
-        return { id: newId(), note: "", dispensed: dispensed };
+        return { id: newId(), note: "", dispensed: dispensed, qty: 1 };
       });
       save(seeded);
       return seeded;
@@ -222,7 +243,10 @@
     try {
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return [];
-      return parsed.map(normalizeEntry).filter(Boolean);
+      const entries = parsed.map(normalizeEntry).filter(Boolean);
+      const needsQty = parsed.some(function (item) { return !entryHasQty(item); });
+      if (needsQty && entries.length) save(entries);
+      return entries;
     } catch (e) {
       showStorageWarning("Saved dates look damaged. Use Backup if you have a copy, or add your dates again.");
       return [];
@@ -299,6 +323,7 @@
           '<div class="refill-date">' + escapeHtml(formatLong(refill)) + "</div>" +
           '<div class="hero-status">' + escapeHtml(statusText(days)) + "</div>" +
           '<div class="dispensed">Dispensed ' + escapeHtml(formatLong(next.dispensed)) + "</div>" +
+          '<div class="qty-label">Qty ' + escapeHtml(String(normalizeQty(next.qty))) + "</div>" +
           actionButtons(next).replace("entry-actions", "next-actions") +
         "</section>";
     } else {
@@ -332,6 +357,7 @@
             "</div>" +
             '<div class="refill-date">' + escapeHtml(formatLong(refill)) + "</div>" +
             '<div class="dispensed">Dispensed ' + escapeHtml(formatLong(entry.dispensed)) + "</div>" +
+            '<div class="qty-label">Qty ' + escapeHtml(String(normalizeQty(entry.qty))) + "</div>" +
             '<div class="status-line">' + escapeHtml(statusText(days)) + "</div>" +
             actionButtons(entry) +
           "</article>"
@@ -384,6 +410,12 @@
     }
   }
 
+  function setQtyInput(value) {
+    const q = normalizeQty(value);
+    qtyInput.value = String(q);
+    qtyMinus.disabled = q <= 1;
+  }
+
   function openSheet(entry) {
     editingId = entry ? entry.id : null;
     if (entry) {
@@ -391,11 +423,13 @@
       addBtn.textContent = "Save changes";
       noteInput.value = entry.note || "";
       dateInput.value = entry.dispensed;
+      setQtyInput(entry.qty);
     } else {
       sheetTitle.textContent = "Add a date";
       addBtn.textContent = "Add date";
       noteInput.value = "";
       dateInput.value = "";
+      setQtyInput(1);
     }
     if (isWideLayout()) {
       formDock.hidden = false;
@@ -412,6 +446,7 @@
     editingId = null;
     noteInput.value = "";
     dateInput.value = "";
+    setQtyInput(1);
     addBtn.textContent = "Add date";
     sheetTitle.textContent = "Add a date";
     sheet.hidden = true;
@@ -449,6 +484,7 @@
       return;
     }
     const note = noteInput.value.trim();
+    const qty = normalizeQty(qtyInput.value);
     const entries = load();
 
     if (editingId) {
@@ -457,13 +493,14 @@
         if (entries[i].id === editingId) {
           entries[i].note = note;
           entries[i].dispensed = dispensed;
+          entries[i].qty = qty;
           found = true;
           break;
         }
       }
-      if (!found) entries.push({ id: newId(), note: note, dispensed: dispensed });
+      if (!found) entries.push({ id: newId(), note: note, dispensed: dispensed, qty: qty });
     } else {
-      entries.push({ id: newId(), note: note, dispensed: dispensed });
+      entries.push({ id: newId(), note: note, dispensed: dispensed, qty: qty });
     }
 
     save(entries);
@@ -503,11 +540,11 @@
 
   function exportPayload() {
     const entries = sortedEntries(load()).map(function (e) {
-      return { note: e.note || "", dispensed: e.dispensed, refill: refillDate(e.dispensed) };
+      return { note: e.note || "", dispensed: e.dispensed, qty: normalizeQty(e.qty), refill: refillDate(e.dispensed) };
     });
     return {
       app: "refill-calculator",
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       entries: entries,
     };
@@ -527,7 +564,7 @@
         const label = e.note ? e.note + " — " : "";
         lines.push(
           (i + 1) + ". " + label + "Refill " + formatLong(e.refill) +
-          " (dispensed " + formatLong(e.dispensed) + ")"
+          " (dispensed " + formatLong(e.dispensed) + ", Qty " + normalizeQty(e.qty) + ")"
         );
       });
     }
@@ -618,7 +655,7 @@
     );
     if (!ok) return;
     const entries = result.entries.map(function (e) {
-      return { id: newId(), note: e.note, dispensed: e.dispensed };
+      return { id: newId(), note: e.note, dispensed: e.dispensed, qty: normalizeQty(e.qty) };
     });
     save(entries);
     closeImportModal();
@@ -638,6 +675,24 @@
     if (e.key === "Enter") {
       e.preventDefault();
       dateInput.focus();
+    }
+  });
+  qtyMinus.addEventListener("click", function () {
+    setQtyInput(normalizeQty(qtyInput.value) - 1);
+  });
+  qtyPlus.addEventListener("click", function () {
+    setQtyInput(normalizeQty(qtyInput.value) + 1);
+  });
+  qtyInput.addEventListener("change", function () {
+    setQtyInput(qtyInput.value);
+  });
+  qtyInput.addEventListener("blur", function () {
+    setQtyInput(qtyInput.value);
+  });
+  qtyInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addOrSave();
     }
   });
 
@@ -717,6 +772,8 @@
     }
   }
 
+  setQtyInput(1);
+
   window.RefillMath = {
     parseLocalDate: parseLocalDate,
     addDays: addDays,
@@ -725,5 +782,7 @@
     daysUntil: daysUntil,
     statusText: statusText,
     parseImport: parseImport,
+    normalizeQty: normalizeQty,
+    normalizeEntry: normalizeEntry,
   };
 })();

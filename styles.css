@@ -288,6 +288,10 @@ h1 {
 .entry-card .dispensed {
   color: var(--muted);
   font-size: 0.92rem;
+  margin-bottom: 2px;
+}
+
+.entry-card .qty-label {
   margin-bottom: 8px;
 }
 
@@ -467,6 +471,86 @@ textarea:focus {
 .field-hint {
   margin: -8px 0 16px;
   font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.qty-stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+
+.qty-btn {
+  width: 48px;
+  height: 48px;
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 48px;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.qty-btn:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.qty-btn:disabled {
+  opacity: 0.4;
+  background: var(--input-bg);
+  color: var(--muted);
+}
+
+.qty-btn:disabled:hover {
+  background: var(--input-bg);
+  color: var(--muted);
+}
+
+#qty {
+  width: 80px;
+  max-width: 80px;
+  flex: 0 0 80px;
+  min-height: 48px;
+  margin-bottom: 0;
+  padding: 12px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  text-align: center;
+  line-height: 1.25;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+#qty::-webkit-outer-spin-button,
+#qty::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.qty-label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.next-card .qty-label {
+  color: var(--hero-muted);
+  margin-top: 4px;
+}
+
+.entry-card .qty-label {
   color: var(--muted);
 }
 
@@ -750,6 +834,7 @@ body.sheet-open .fab { visibility: hidden; pointer-events: none; }
   .form-dock input[type="text"],
   .form-dock input[type="date"] { margin-bottom: 10px; }
   .form-dock .field-hint { margin: -4px 0 10px; }
+  .form-dock .qty-stepper { margin-bottom: 4px; }
   .form-dock .sheet-actions { flex-direction: row; }
 
   .list-section { margin-top: 4px; }

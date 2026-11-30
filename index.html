@@ -67,6 +67,14 @@
       <input type="date" id="dispenseDate" name="dispenseDate" required>
       <p class="field-hint">The refill date is 35 days later.</p>
 
+      <label id="qtyLabel" for="qty">Quantity</label>
+      <div class="qty-stepper" role="group" aria-labelledby="qtyLabel">
+        <button type="button" id="qtyMinus" class="qty-btn" aria-label="Decrease quantity">−</button>
+        <input type="number" id="qty" name="qty" min="1" step="1" inputmode="numeric" pattern="[0-9]*" value="1" aria-label="Quantity">
+        <button type="button" id="qtyPlus" class="qty-btn" aria-label="Increase quantity">+</button>
+      </div>
+      <p class="field-hint">How many you bought this time.</p>
+
       <div class="sheet-actions">
         <button type="submit" id="addBtn">Add date</button>
         <button type="button" id="cancelBtn" class="secondary">Cancel</button>

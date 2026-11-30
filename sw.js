@@ -1,4 +1,4 @@
-const CACHE = "refill-calculator-v3";
+const CACHE = "refill-calculator-v4";
 const ASSETS = [
   "./",
   "./index.html",
