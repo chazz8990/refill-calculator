@@ -24,6 +24,10 @@
   --banner-bg: #FFF3D6;
   --banner-fg: #6B4500;
   --backdrop: rgba(10, 20, 24, 0.45);
+  --hero-soon: linear-gradient(165deg, #E2A525 0%, #C4841A 100%);
+  --hero-overdue: linear-gradient(165deg, #D9554A 0%, #B42318 100%);
+  --soon-bg: #FFF3D6;
+  --soon-fg: #8A5A00;
   color-scheme: light;
 }
 
@@ -54,6 +58,10 @@
     --banner-bg: #3A2E14;
     --banner-fg: #F0C36A;
     --backdrop: rgba(0, 0, 0, 0.6);
+    --hero-soon: linear-gradient(165deg, #C4922A 0%, #8A6410 100%);
+    --hero-overdue: linear-gradient(165deg, #B4453C 0%, #7A221C 100%);
+    --soon-bg: #3A2E14;
+    --soon-fg: #F0C36A;
     color-scheme: dark;
   }
 }
@@ -315,6 +323,7 @@ h1 {
 
 .pill.upcoming { background: var(--upcoming-bg); color: var(--upcoming-fg); }
 .pill.today { background: var(--today-bg); color: var(--today-fg); }
+.pill.soon { background: var(--soon-bg); color: var(--soon-fg); }
 .pill.overdue { background: var(--overdue-bg); color: var(--overdue-fg); }
 
 .empty {
@@ -429,6 +438,7 @@ label {
 
 input[type="text"],
 input[type="date"],
+input[type="time"],
 textarea {
   width: 100%;
   max-width: 100%;
@@ -444,7 +454,8 @@ textarea {
   margin-bottom: 14px;
 }
 
-input[type="date"] {
+input[type="date"],
+input[type="time"] {
   display: block;
   appearance: none;
   -webkit-appearance: none;
@@ -702,7 +713,7 @@ body.sheet-open .fab { visibility: hidden; pointer-events: none; }
   --crease-gutter: 32px;
 }
 
-.pane { min-width: 0; }
+.pane { min-width: 0; container-type: inline-size; }
 
 .add-in-pane { display: none; width: 100%; margin: 4px 0 0; }
 
@@ -832,7 +843,9 @@ body.sheet-open .fab { visibility: hidden; pointer-events: none; }
 
   .form-dock h2 { margin-bottom: 10px; font-size: 1.1rem; }
   .form-dock input[type="text"],
-  .form-dock input[type="date"] { margin-bottom: 10px; }
+  .form-dock input[type="date"],
+  .form-dock input[type="time"] { margin-bottom: 10px; }
+  .form-dock .money-field { margin-bottom: 10px; }
   .form-dock .field-hint { margin: -4px 0 10px; }
   .form-dock .qty-stepper { margin-bottom: 4px; }
   .form-dock .sheet-actions { flex-direction: row; }
@@ -922,4 +935,280 @@ body.sheet-open .fab { visibility: hidden; pointer-events: none; }
   .fab { display: none !important; }
   .form-dock { display: none !important; }
   .add-in-pane { display: block; }
+}
+
+
+/* -------------------------------------------------------------------------- */
+/* Shell + tab switcher                                                       */
+/* -------------------------------------------------------------------------- */
+
+.shell {
+  min-height: 100dvh;
+}
+
+.top-tabs {
+  padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 15;
+}
+
+.seg {
+  display: flex;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.seg button {
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  box-shadow: none;
+  line-height: 1.2;
+}
+
+.seg button:hover { background: transparent; color: var(--text); }
+
+.seg button[aria-selected="true"] {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.seg button[aria-selected="true"]:hover {
+  background: var(--card);
+  color: var(--text);
+}
+
+.shell > .banner {
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Tabs already consume the top safe-area; tighten the app header. */
+.app {
+  padding-top: 8px;
+}
+
+body[data-tab="care"] #openAdd { display: none !important; }
+
+.care-add {
+  display: none;
+  width: 100%;
+  margin: 12px 0 4px;
+}
+
+@media (max-width: 599px) {
+  .top-tabs {
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-left: max(12px, env(safe-area-inset-left));
+  }
+  .care-add { display: block; }
+  body[data-tab="care"] .view-care {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Money field */
+.money-field {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  margin-bottom: 14px;
+}
+
+.money-prefix {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: 2px;
+  line-height: 1;
+}
+
+.money-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+  padding: 12px 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  font-family: inherit;
+  line-height: 1.25;
+}
+
+.money-field input:focus { outline: none; }
+
+.money-field:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Last / Next summary cards */
+.visit-pair {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.last-card,
+.next-card.visit-card {
+  border-radius: 18px;
+  padding: 16px 16px 14px;
+}
+
+.last-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.visit-kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.last-card .visit-date,
+.visit-card .visit-date {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 0 0 4px;
+}
+
+.last-card .visit-price,
+.visit-card .visit-price,
+.entry-card .visit-price {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.last-card .visit-price,
+.visit-card .visit-price {
+  margin: 2px 0 4px;
+}
+
+.next-card .visit-price { color: inherit; opacity: 0.95; }
+
+.last-card .visit-note,
+.visit-card .visit-note {
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.next-card .visit-note { color: var(--hero-muted); }
+
+.visit-empty {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.next-card.soon { background: var(--hero-soon); }
+.next-card.overdue { background: var(--hero-overdue); }
+
+.totals-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--muted);
+  box-shadow: var(--shadow);
+}
+
+.totals-card strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.care-pane-header { margin-top: 8px; }
+
+.entry-card .visit-price { margin: 2px 0 8px; }
+
+/* Two columns only when the pane is wide enough that dates and prices
+   don't wrap inside the Last/Next cards (cover and portrait). Landscape
+   panes stay stacked so the pair doesn't sit in two skinny columns. */
+@container (min-width: 520px) {
+  .visit-pair {
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+  .last-card,
+  .next-card.visit-card { min-height: 100%; }
+}
+
+/* Duo: shell fills the viewport; the active .app fills the remaining space. */
+@media (min-width: 600px) {
+  .shell {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .top-tabs {
+    position: static;
+    flex: 0 0 auto;
+    padding-top: max(10px, env(safe-area-inset-top));
+  }
+  .seg { max-width: none; }
+  .shell > .banner {
+    flex: 0 0 auto;
+    max-width: none;
+    margin: 0 16px 8px;
+  }
+  .app {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto !important;
+  }
+  .care-add { display: none !important; }
+  .care-pane-header { margin-top: 0; }
+}
+
+@media (min-width: 800px) {
+  .top-tabs {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  /* Keep the tab switcher entirely on the left display, off the crease. */
+  .seg {
+    max-width: calc((100% - var(--crease-gutter)) / 2);
+    margin-left: 0;
+    margin-right: auto;
+  }
 }

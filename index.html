@@ -9,53 +9,128 @@
   <meta name="apple-mobile-web-app-title" content="Refill 35">
   <meta name="theme-color" content="#0E8A7C" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0C1214" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="Calculate prescription refill dates 35 days after each date dispensed.">
+  <meta name="description" content="Track prescription refill dates, med card renewals, and doctor appointments.">
   <title>35-Day Refill Calculator</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <div class="app">
-    <div class="pane pane-primary">
-      <header class="header">
-        <p class="eyebrow">Refill calculator</p>
-        <h1>35-Day Refill</h1>
-        <p class="subtitle">Each refill is 35 days after the date dispensed.</p>
-      </header>
-
-      <div id="storageBanner" class="banner hidden" role="status"></div>
-
-      <div id="nextWrap"></div>
-
-      <div id="formDock" class="form-dock" hidden></div>
-      <button type="button" id="openAddPane" class="add-in-pane">Add date</button>
+<body data-tab="refills">
+  <div class="shell">
+    <div class="top-tabs">
+      <div class="seg" role="tablist" aria-label="Sections">
+        <button type="button" role="tab" id="tabRefills" data-tab="refills" aria-selected="true" aria-controls="viewRefills">Refills</button>
+        <button type="button" role="tab" id="tabCare" data-tab="care" aria-selected="false" aria-controls="viewCare">Med Card &amp; Doctor</button>
+      </div>
     </div>
 
-    <div class="pane pane-list">
-      <section class="list-section" aria-labelledby="listHeading">
-        <div class="section-head">
-          <h2 id="listHeading">All dates</h2>
-          <span id="listCount" class="count"></span>
-        </div>
-        <div id="list"></div>
-      </section>
+    <div id="storageBanner" class="banner hidden" role="status"></div>
 
-      <footer class="footer">
-        <div class="footer-actions">
-          <button type="button" id="backupBtn" class="text-btn">Backup</button>
-          <button type="button" id="importBtn" class="text-btn">Import</button>
-          <button type="button" id="clearAll" class="text-btn danger">Clear all</button>
-        </div>
-        <p class="tip">Tip: tap Share, then Add to Home Screen.</p>
-      </footer>
+    <div class="app view-refills" id="viewRefills" role="tabpanel" aria-labelledby="tabRefills">
+      <div class="pane pane-primary">
+        <header class="header">
+          <p class="eyebrow">Refill calculator</p>
+          <h1>35-Day Refill</h1>
+          <p class="subtitle">Each refill is 35 days after the date dispensed.</p>
+        </header>
+
+        <div id="nextWrap"></div>
+
+        <div id="formDock" class="form-dock" hidden></div>
+        <button type="button" id="openAddPane" class="add-in-pane">Add date</button>
+      </div>
+
+      <div class="pane pane-list">
+        <section class="list-section" aria-labelledby="listHeading">
+          <div class="section-head">
+            <h2 id="listHeading">All dates</h2>
+            <span id="listCount" class="count"></span>
+          </div>
+          <div id="list"></div>
+        </section>
+
+        <footer class="footer">
+          <div class="footer-actions">
+            <button type="button" id="backupBtn" class="text-btn">Backup</button>
+            <button type="button" id="importBtn" class="text-btn">Import</button>
+            <button type="button" id="clearAll" class="text-btn danger">Clear all</button>
+          </div>
+          <p class="tip">Tip: tap Share, then Add to Home Screen.</p>
+        </footer>
+      </div>
+    </div>
+
+    <div class="app view-care" id="viewCare" role="tabpanel" aria-labelledby="tabCare" hidden>
+      <div class="pane pane-primary" id="medPane">
+        <header class="header">
+          <p class="eyebrow">Care tracker</p>
+          <h1>Med card</h1>
+          <p class="subtitle">Online renewals, the date they’re due, and what you paid.</p>
+        </header>
+
+        <div id="medVisitPair" class="visit-pair"></div>
+        <div id="medTotals" class="totals-card"></div>
+
+        <section class="list-section" aria-labelledby="medHeading">
+          <div class="section-head">
+            <h2 id="medHeading">Renewals</h2>
+            <span id="medCount" class="count"></span>
+          </div>
+          <div id="medList"></div>
+        </section>
+
+        <div id="medFormDock" class="form-dock" hidden></div>
+        <button type="button" id="openAddMed" class="care-add">Add renewal</button>
+        <button type="button" id="openAddMedPane" class="add-in-pane">Add renewal</button>
+      </div>
+
+      <div class="pane pane-list" id="docPane">
+        <header class="header care-pane-header">
+          <h1>Doctor</h1>
+          <p class="subtitle">Appointments, what they’re for, and the visit cost.</p>
+        </header>
+
+        <div id="docVisitPair" class="visit-pair"></div>
+        <div id="docTotals" class="totals-card"></div>
+
+        <section class="list-section" aria-labelledby="docUpcomingHeading">
+          <div class="section-head">
+            <h2 id="docUpcomingHeading">Upcoming</h2>
+            <span id="docUpcomingCount" class="count"></span>
+          </div>
+          <div id="docUpcomingList"></div>
+        </section>
+
+        <section class="list-section" aria-labelledby="docHistoryHeading">
+          <div class="section-head">
+            <h2 id="docHistoryHeading">History</h2>
+            <span id="docHistoryCount" class="count"></span>
+          </div>
+          <div id="docHistoryList"></div>
+        </section>
+
+        <div id="docFormDock" class="form-dock" hidden></div>
+        <button type="button" id="openAddDoc" class="care-add">Add appointment</button>
+        <button type="button" id="openAddDocPane" class="add-in-pane">Add appointment</button>
+
+        <footer class="footer">
+          <div class="footer-actions">
+            <button type="button" id="backupBtnCare" class="text-btn">Backup</button>
+            <button type="button" id="importBtnCare" class="text-btn">Import</button>
+            <button type="button" id="clearMed" class="text-btn danger">Clear renewals</button>
+            <button type="button" id="clearDoc" class="text-btn danger">Clear appointments</button>
+          </div>
+          <p class="tip">Tip: tap Share, then Add to Home Screen.</p>
+        </footer>
+      </div>
     </div>
   </div>
 
   <button type="button" id="openAdd" class="fab">Add date</button>
 
   <div id="sheetBackdrop" class="backdrop" hidden></div>
+
   <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
     <div class="sheet-handle" aria-hidden="true"></div>
     <form id="entryForm">
@@ -82,6 +157,56 @@
     </form>
   </div>
 
+  <div id="medSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="medSheetTitle" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <form id="medForm">
+      <h2 id="medSheetTitle">Add renewal</h2>
+      <label for="medNote">Note <span class="optional">(optional)</span></label>
+      <input type="text" id="medNote" name="medNote" placeholder="e.g. Annual card renewal" autocomplete="off" autocorrect="off" autocapitalize="sentences" enterkeyhint="next" spellcheck="false">
+
+      <label for="medDate">Renewal date</label>
+      <input type="date" id="medDate" name="medDate" required>
+      <p class="field-hint">When the med card needs renewing (online).</p>
+
+      <label for="medPrice">Price</label>
+      <div class="money-field">
+        <span class="money-prefix" aria-hidden="true">$</span>
+        <input type="text" id="medPrice" name="medPrice" inputmode="decimal" enterkeyhint="done" placeholder="0.00" autocomplete="off" aria-label="Price">
+      </div>
+
+      <div class="sheet-actions">
+        <button type="submit" id="medAddBtn">Add renewal</button>
+        <button type="button" id="medCancelBtn" class="secondary">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="docSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="docSheetTitle" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <form id="docForm">
+      <h2 id="docSheetTitle">Add appointment</h2>
+      <label for="docNote">Doctor / Purpose <span class="optional">(optional)</span></label>
+      <input type="text" id="docNote" name="docNote" placeholder="e.g. Dr. Smith — checkup" autocomplete="off" autocorrect="off" autocapitalize="sentences" enterkeyhint="next" spellcheck="false">
+
+      <label for="docDate">Appointment date</label>
+      <input type="date" id="docDate" name="docDate" required>
+
+      <label for="docTime">Time <span class="optional">(optional)</span></label>
+      <input type="time" id="docTime" name="docTime">
+
+      <label for="docPrice">Price</label>
+      <div class="money-field">
+        <span class="money-prefix" aria-hidden="true">$</span>
+        <input type="text" id="docPrice" name="docPrice" inputmode="decimal" enterkeyhint="done" placeholder="0.00" autocomplete="off" aria-label="Price">
+      </div>
+
+      <div class="sheet-actions">
+        <button type="submit" id="docAddBtn">Add appointment</button>
+        <button type="button" id="docCancelBtn" class="secondary">Cancel</button>
+      </div>
+    </form>
+  </div>
+
   <div id="confirmBackdrop" class="backdrop" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
       <h2 id="confirmTitle">Are you sure?</h2>
@@ -96,7 +221,7 @@
   <div id="backupBackdrop" class="backdrop" hidden>
     <div class="modal backup-modal" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
       <h2 id="backupTitle">Backup</h2>
-      <p id="backupHelp" class="modal-copy">Copy this and save it in a note. You can import it later if your dates ever go missing.</p>
+      <p id="backupHelp" class="modal-copy">Copy this and save it in a note. You can import it later if your data ever goes missing.</p>
       <textarea id="backupArea" spellcheck="false"></textarea>
       <div class="sheet-actions">
         <button type="button" id="copyBackup">Copy backup</button>
@@ -108,7 +233,7 @@
   <div id="importBackdrop" class="backdrop" hidden>
     <div class="modal backup-modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
       <h2 id="importTitle">Import backup</h2>
-      <p class="modal-copy">Paste a backup you copied earlier. This will replace the dates currently saved on this phone.</p>
+      <p class="modal-copy">Paste a backup you copied earlier. This can replace saved data on this phone. An older refill-only backup leaves your med card and doctor records as they are.</p>
       <textarea id="importArea" spellcheck="false" placeholder="Paste your backup here"></textarea>
       <p id="importError" class="error hidden"></p>
       <div class="sheet-actions">
